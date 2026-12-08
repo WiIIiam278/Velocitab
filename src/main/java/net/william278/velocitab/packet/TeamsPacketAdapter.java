@@ -27,6 +27,7 @@ import net.kyori.adventure.text.Component;
 import net.william278.velocitab.Velocitab;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.Optional;
 import java.util.Set;
 
 @Getter
@@ -44,5 +45,17 @@ public abstract class TeamsPacketAdapter {
 
     @NotNull
     protected abstract Component readComponent(@NotNull ByteBuf buf);
+
+    /**
+     * Resolves a protocol version that only exists on newer Velocity builds.
+     */
+    @NotNull
+    static Optional<ProtocolVersion> optionalProtocolVersion(@NotNull String name) {
+        try {
+            return Optional.of(ProtocolVersion.valueOf(name));
+        } catch (IllegalArgumentException e) {
+            return Optional.empty();
+        }
+    }
 
 }

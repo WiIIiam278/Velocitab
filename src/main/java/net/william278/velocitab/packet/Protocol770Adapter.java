@@ -26,6 +26,7 @@ import net.william278.velocitab.Velocitab;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -35,7 +36,12 @@ import java.util.Set;
 public class Protocol770Adapter extends Protocol765Adapter {
 
     public Protocol770Adapter(@NotNull Velocitab plugin) {
-        super(plugin, Set.of(
+        super(plugin, supportedVersions());
+    }
+
+    @NotNull
+    private static Set<ProtocolVersion> supportedVersions() {
+        final Set<ProtocolVersion> versions = new HashSet<>(Set.of(
                 ProtocolVersion.MINECRAFT_1_21_5,
                 ProtocolVersion.MINECRAFT_1_21_6,
                 ProtocolVersion.MINECRAFT_1_21_7,
@@ -45,6 +51,8 @@ public class Protocol770Adapter extends Protocol765Adapter {
                 ProtocolVersion.MINECRAFT_26_2,
                 ProtocolVersion.valueOf("MINECRAFT_26_3")
         ));
+        optionalProtocolVersion("MINECRAFT_26_4").ifPresent(versions::add);
+        return Set.copyOf(versions);
     }
 
     @Override

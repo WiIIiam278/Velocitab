@@ -16,30 +16,32 @@ import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Map;
 
-/** External regression harness for the 26.3 teams-packet adapter and registry mapping. */
-public final class Velocitab263PacketHarness {
+/** External regression harness for the 26.x teams-packet adapter and registry mappings. */
+public final class Velocitab264PacketHarness {
     private static final List<ProtocolVersion> VERSIONS = List.of(
             ProtocolVersion.MINECRAFT_26_1,
             ProtocolVersion.MINECRAFT_26_2,
-            ProtocolVersion.MINECRAFT_26_3);
+            ProtocolVersion.MINECRAFT_26_3,
+            ProtocolVersion.MINECRAFT_26_4);
 
     private static int roundTrips;
 
     public static void main(String[] args) throws Exception {
-        adapterClaims263();
+        adapterClaims(ProtocolVersion.MINECRAFT_26_3);
+        adapterClaims(ProtocolVersion.MINECRAFT_26_4);
         roundTripEveryMode();
         roundTripAllColorsAndEnums();
-        registered263MappingIs111();
-        System.out.println("PASS: " + roundTrips + " roundtrips; 26.1/26.2/26.3 and 26.3 mapping 0x6F");
+        registeredMappings();
+        System.out.println("PASS: " + roundTrips + " roundtrips; 26.1-26.4; mappings 26.3=0x6F 26.4=0x70");
     }
 
-    private static void adapterClaims263() {
+    private static void adapterClaims(ProtocolVersion version) {
         Protocol770Adapter adapter = new Protocol770Adapter(null);
-        check(adapter.getProtocolVersions().contains(ProtocolVersion.MINECRAFT_26_3),
-                "Protocol770Adapter must claim MINECRAFT_26_3");
+        check(adapter.getProtocolVersions().contains(version),
+                "Protocol770Adapter must claim " + version);
         ScoreboardManager manager = new ScoreboardManager(null, true);
-        check(manager.getPacketAdapter(ProtocolVersion.MINECRAFT_26_3) instanceof Protocol770Adapter,
-                "ScoreboardManager must select Protocol770Adapter for MINECRAFT_26_3");
+        check(manager.getPacketAdapter(version) instanceof Protocol770Adapter,
+                "ScoreboardManager must select Protocol770Adapter for " + version);
     }
 
     private static void roundTripEveryMode() {
@@ -118,23 +120,28 @@ public final class Velocitab263PacketHarness {
         }
     }
 
-    private static void registered263MappingIs111() throws Exception {
+    private static void registeredMappings() throws Exception {
         ScoreboardManager manager = new ScoreboardManager(null, true);
         manager.registerPacket();
+        registeredMapping(ProtocolVersion.MINECRAFT_26_3, 0x6F);
+        registeredMapping(ProtocolVersion.MINECRAFT_26_4, 0x70);
+        manager.unregisterPacket();
+    }
+
+    private static void registeredMapping(ProtocolVersion version, int expectedId) throws Exception {
 
         Object clientbound = field(StateRegistry.class, "clientbound").get(StateRegistry.PLAY);
         @SuppressWarnings("unchecked")
         Map<ProtocolVersion, ?> versions = (Map<ProtocolVersion, ?>)
                 field(clientbound.getClass(), "versions").get(clientbound);
-        Object protocolRegistry = versions.get(ProtocolVersion.MINECRAFT_26_3);
-        check(protocolRegistry != null, "PLAY clientbound registry must contain MINECRAFT_26_3");
+        Object protocolRegistry = versions.get(version);
+        check(protocolRegistry != null, "PLAY clientbound registry must contain " + version);
 
         @SuppressWarnings("unchecked")
         Object2IntMap<Class<?>> classToId = (Object2IntMap<Class<?>>)
                 field(protocolRegistry.getClass(), "packetClassToId").get(protocolRegistry);
         int id = classToId.getInt(UpdateTeamsPacket.class);
-        equal(0x6F, id, "MINECRAFT_26_3 registered UpdateTeamsPacket id");
-        manager.unregisterPacket();
+        equal(expectedId, id, version + " registered UpdateTeamsPacket id");
     }
 
     private static Field field(Class<?> owner, String name) throws Exception {

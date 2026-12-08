@@ -67,15 +67,15 @@ configurations {
 }
 
 // Compile against the published proxy internals, but test the actual supported runtime.
-// Velocity 4.2 proxy internals are not published as a standalone Maven dependency.
-def velocityTestJar = layout.buildDirectory.file('test-runtime/velocity-4.2.0-30.jar')
-def velocityTestSha256 = '35a5596a5468a035d8a32c8de5ebb0dc6b8d8f0cc3ff5169d514aca762af8aa8'
+// Velocity 4.3 proxy internals are not published as a standalone Maven dependency.
+def velocityTestJar = layout.buildDirectory.file('test-runtime/velocity-4.3.2-SNAPSHOT-54.jar')
+def velocityTestSha256 = 'd6d54f838b19066b5093e001cd35f278041487e8e9a637f71cc518df0f28bd94'
 tasks.register('prepareVelocityTestRuntime') {
     outputs.file(velocityTestJar)
     doLast {
         def jar = velocityTestJar.get().asFile
         jar.parentFile.mkdirs()
-        def connection = new URI("https://fill-data.papermc.io/v1/objects/${velocityTestSha256}/velocity-4.2.0-30.jar").toURL().openConnection()
+        def connection = new URI("https://fill-data.papermc.io/v1/objects/${velocityTestSha256}/velocity-4.3.2-SNAPSHOT-54.jar").toURL().openConnection()
         connection.setRequestProperty('User-Agent', 'Velocitab compatibility tests')
         connection.connectTimeout = 30000
         connection.readTimeout = 60000

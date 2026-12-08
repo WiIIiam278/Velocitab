@@ -432,7 +432,7 @@ public class ScoreboardManager {
             return;
         }
         try {
-            packetRegistration = PacketRegistration.of(UpdateTeamsPacket.class)
+            final PacketRegistration<UpdateTeamsPacket> registration = PacketRegistration.of(UpdateTeamsPacket.class)
                     .direction(ProtocolUtils.Direction.CLIENTBOUND)
                     .packetSupplier(() -> new UpdateTeamsPacket(plugin))
                     .stateRegistry(StateRegistry.PLAY)
@@ -454,6 +454,9 @@ public class ScoreboardManager {
                     .mapping(0x6D, MINECRAFT_26_1, false)
                     .mapping(0x6D, MINECRAFT_26_2, false)
                     .mapping(0x6F, ProtocolVersion.valueOf("MINECRAFT_26_3"), false);
+            TeamsPacketAdapter.optionalProtocolVersion("MINECRAFT_26_4")
+                    .ifPresent(version -> registration.mapping(0x70, version, false));
+            packetRegistration = registration;
             packetRegistration.register();
         } catch (Throwable e) {
             throw new IllegalStateException("Failed to register UpdateTeamsPacket; cannot initialize scoreboard teams", e);

@@ -77,7 +77,7 @@ public interface DumpProvider {
             new Color(255, 215, 0).getRGB()  // Gold
     );
 
-    @NotNull String BYTEBIN_URL = "https://bytebin.lucko.me";
+    @NotNull String BYTEBIN_URL = "https://api.pastes.dev";
     @NotNull String VIEWER_URL = "https://william278.net/dump";
 
     @NotNull

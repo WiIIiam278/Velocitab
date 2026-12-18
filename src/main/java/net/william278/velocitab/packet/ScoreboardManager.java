@@ -456,6 +456,8 @@ public class ScoreboardManager {
                     .mapping(0x6F, ProtocolVersion.valueOf("MINECRAFT_26_3"), false);
             TeamsPacketAdapter.optionalProtocolVersion("MINECRAFT_26_4")
                     .ifPresent(version -> registration.mapping(0x70, version, false));
+            TeamsPacketAdapter.optionalProtocolVersion("MINECRAFT_26_4_1")
+                    .ifPresent(version -> registration.mapping(0x70, version, false));
             packetRegistration = registration;
             packetRegistration.register();
         } catch (Throwable e) {

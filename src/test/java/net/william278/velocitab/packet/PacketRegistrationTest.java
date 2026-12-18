@@ -87,11 +87,20 @@ class PacketRegistrationTest {
         assertEquals(0x6B, registry(ProtocolVersion.MINECRAFT_1_21_11).getPacketId(new UpdateTeamsPacket(null)));
         assertEquals(0x6F, registry(ProtocolVersion.valueOf("MINECRAFT_26_3")).getPacketId(new UpdateTeamsPacket(null)));
         assertEquals(0x70, registry(ProtocolVersion.valueOf("MINECRAFT_26_4")).getPacketId(new UpdateTeamsPacket(null)));
+        assertEquals(0x70, registry(ProtocolVersion.valueOf("MINECRAFT_26_4_1")).getPacketId(new UpdateTeamsPacket(null)));
     }
 
     @Test
     void minecraft264UsesProtocol770Adapter() {
-        final ProtocolVersion version = ProtocolVersion.valueOf("MINECRAFT_26_4");
+        assertUsesProtocol770Adapter(ProtocolVersion.valueOf("MINECRAFT_26_4"));
+    }
+
+    @Test
+    void minecraft2641UsesProtocol770Adapter() {
+        assertUsesProtocol770Adapter(ProtocolVersion.valueOf("MINECRAFT_26_4_1"));
+    }
+
+    private void assertUsesProtocol770Adapter(ProtocolVersion version) {
         assertTrue(new Protocol770Adapter(null).getProtocolVersions().contains(version));
         assertInstanceOf(Protocol770Adapter.class, new ScoreboardManager(plugin, true).getPacketAdapter(version));
     }

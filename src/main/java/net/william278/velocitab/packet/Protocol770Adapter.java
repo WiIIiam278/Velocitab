@@ -52,6 +52,7 @@ public class Protocol770Adapter extends Protocol765Adapter {
                 ProtocolVersion.valueOf("MINECRAFT_26_3")
         ));
         optionalProtocolVersion("MINECRAFT_26_4").ifPresent(versions::add);
+        optionalProtocolVersion("MINECRAFT_26_4_1").ifPresent(versions::add);
         return Set.copyOf(versions);
     }
 

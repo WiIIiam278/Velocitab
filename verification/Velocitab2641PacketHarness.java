@@ -17,22 +17,24 @@ import java.util.List;
 import java.util.Map;
 
 /** External regression harness for the 26.x teams-packet adapter and registry mappings. */
-public final class Velocitab264PacketHarness {
+public final class Velocitab2641PacketHarness {
     private static final List<ProtocolVersion> VERSIONS = List.of(
             ProtocolVersion.MINECRAFT_26_1,
             ProtocolVersion.MINECRAFT_26_2,
             ProtocolVersion.MINECRAFT_26_3,
-            ProtocolVersion.MINECRAFT_26_4);
+            ProtocolVersion.MINECRAFT_26_4,
+            ProtocolVersion.MINECRAFT_26_4_1);
 
     private static int roundTrips;
 
     public static void main(String[] args) throws Exception {
         adapterClaims(ProtocolVersion.MINECRAFT_26_3);
         adapterClaims(ProtocolVersion.MINECRAFT_26_4);
+        adapterClaims(ProtocolVersion.MINECRAFT_26_4_1);
         roundTripEveryMode();
         roundTripAllColorsAndEnums();
         registeredMappings();
-        System.out.println("PASS: " + roundTrips + " roundtrips; 26.1-26.4; mappings 26.3=0x6F 26.4=0x70");
+        System.out.println("PASS: " + roundTrips + " roundtrips; 26.1-26.4.1; mappings 26.3=0x6F 26.4=0x70 26.4.1=0x70");
     }
 
     private static void adapterClaims(ProtocolVersion version) {
@@ -125,6 +127,7 @@ public final class Velocitab264PacketHarness {
         manager.registerPacket();
         registeredMapping(ProtocolVersion.MINECRAFT_26_3, 0x6F);
         registeredMapping(ProtocolVersion.MINECRAFT_26_4, 0x70);
+        registeredMapping(ProtocolVersion.MINECRAFT_26_4_1, 0x70);
         manager.unregisterPacket();
     }
 
